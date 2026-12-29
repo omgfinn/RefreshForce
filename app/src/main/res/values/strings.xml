@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">RefreshForce</string>
+    <string name="accessibility_service_description">Watches which app is in the foreground so RefreshForce can apply your per-app refresh rate override.</string>
+</resources>
