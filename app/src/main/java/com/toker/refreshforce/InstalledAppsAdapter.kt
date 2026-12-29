@@ -43,4 +43,46 @@ class InstalledAppsAdapter(
             android.R.layout.simple_spinner_item,
             options
         )
-        spinnerAdapter.setDropDownView
+        spinnerAdapter.setDropDownViewResource(
+            android.R.layout.simple_spinner_dropdown_item
+        )
+        holder.binding.hzSpinner.adapter = spinnerAdapter
+
+        val current = prefs.getTargetHz(entry.packageName)
+        val selectedIndex = if (current == null) {
+            0
+        } else {
+            val idx = supportedHz.indexOf(current)
+            if (idx >= 0) idx + 1 else 0
+        }
+        holder.binding.hzSpinner.setSelection(selectedIndex, false)
+
+        holder.binding.hzSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
+                if (pos == 0) {
+                    prefs.clearTargetHz(entry.packageName)
+                } else {
+                    prefs.setTargetHz(entry.packageName, supportedHz[pos - 1])
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+    }
+}
+
+fun loadLaunchableApps(pm: PackageManager): List<AppEntry> {
+    val intent = android.content.Intent(android.content.Intent.ACTION_MAIN)
+    intent.addCategory(android.content.Intent.CATEGORY_LAUNCHER)
+    return pm.queryIntentActivities(intent, 0)
+        .map { it.activityInfo.applicationInfo }
+        .distinctBy { it.packageName }
+        .filter { it.packageName != "com.toker.refreshforce" }
+        .map { ai: ApplicationInfo ->
+            AppEntry(
+                packageName = ai.packageName,
+                label = pm.getApplicationLabel(ai).toString(),
+                icon = pm.getApplicationIcon(ai)
+            )
+        }
+        .sortedBy { it.label.lowercase() }
+}
