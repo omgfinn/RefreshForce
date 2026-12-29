@@ -8,8 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      ANDROID_SDK_ROOT: /home/runner/android-sdk
     steps:
       - name: checkout
         uses: actions/checkout@v4
@@ -20,16 +18,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: install Android SDK manually
+      - name: install required Android SDK packages
         run: |
-          mkdir -p $ANDROID_SDK_ROOT/cmdline-tools
-          cd $ANDROID_SDK_ROOT/cmdline-tools
-          curl -o tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-          unzip -q tools.zip
-          mv cmdline-tools latest
-          rm tools.zip
-          yes | $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --licenses --sdk_root=$ANDROID_SDK_ROOT
-          $ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager --sdk_root=$ANDROID_SDK_ROOT "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
       - name: set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -39,8 +31,4 @@ jobs:
       - name: build debug apk
         run: gradle assembleDebug --no-daemon
 
-      - name: upload apk
-        uses: actions/upload-artifact@v4
-        with:
-          name: RefreshForce-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+      - n
